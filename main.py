@@ -1,5 +1,7 @@
-def main():
-    print('this is the first commit')
+from fastapi import FastAPI
 
-if __name__ == '__main__':
-    main()
+app = FastAPI()
+
+@app.get("/")
+def home():
+    return {"message": "Hello world"}
