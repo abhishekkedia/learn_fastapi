@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -36,6 +36,18 @@ def home(request: Request):
         {"posts": posts, "title": "Home"},
         )
 
+@app.get("/posts/{post_id}", include_in_schema = False)
+def get_post_page(request: Request, post_id: int):
+    for post in posts:
+        if post["id"] == post_id:
+            title = post['title'][:50]
+            return templates.TemplateResponse(
+                    request,
+                    "post.html",
+                    {"post": post, "title": title},
+                    )
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+
 @app.get("/api/posts")
 def get_posts():
     return posts
@@ -45,4 +57,4 @@ def get_post(post_id: int):
     for post in posts:
         if post["id"] == post_id:
             return post
-    return {"error": "Post not found"}
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
